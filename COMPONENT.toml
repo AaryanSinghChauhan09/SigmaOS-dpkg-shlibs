@@ -1,0 +1,20 @@
+[component]
+name = "SigmaOS-dpkg-shlibs"
+version = "0.1.0"
+category = "system"
+kind = "shared_library_metadata"
+language = "rust"
+description = "Inspects ELF objects, resolves shared-library paths, and parses symbol metadata"
+repo = "https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-shlibs"
+branch = "main"
+license = "GPL-3.0-or-later"
+visibility = "public"
+
+[contract]
+provides = ["sigmaos-dpkg-shlibs", "elf-format-inspection", "symbol-file-processing"]
+depends_on = ["SigmaOS-dpkg-architecture", "SigmaOS-dpkg"]
+
+[maturity]
+status = "In Progress"
+test_evidence = "Offline check, Clippy, format, ELF-header, and symbol-file integration checks pass"
+next_milestone = "Expand object-analysis and symbol-version comparison coverage"

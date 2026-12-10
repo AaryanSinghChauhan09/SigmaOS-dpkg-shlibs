@@ -1,0 +1,181 @@
+//! SigmaOS port of the `Dpkg::Shlibs` perl module family:
+//! `Dpkg::Shlibs` (library paths), `Dpkg::Shlibs::Objdump` (+`Object`),
+//! `Dpkg::Shlibs::Symbol`, `Dpkg::Shlibs::SymbolFile`, and
+//! `Dpkg::Shlibs::Cppfilt`.
+//!
+//! These modules back `dpkg-gensymbols` and `dpkg-shlibdeps`.
+
+#![forbid(unsafe_code)]
+
+use std::sync::atomic::{AtomicI32, Ordering};
+use std::sync::OnceLock;
+
+pub mod cppfilt;
+pub mod elf;
+pub mod objdump;
+pub mod paths;
+pub mod symbol;
+pub mod symbolfile;
+
+pub use objdump::{Objdump, Object};
+pub use paths::{
+    add_library_dir, blank_library_paths, find_library, get_library_paths, setup_library_paths,
+};
+pub use symbol::Symbol;
+pub use symbolfile::SymbolFile;
+
+static PROGNAME: OnceLock<String> = OnceLock::new();
+static QUIET_WARNINGS: AtomicI32 = AtomicI32::new(0);
+static DEBUG_LEVEL: AtomicI32 = AtomicI32::new(0);
+static LAST_ERRNO: AtomicI32 = AtomicI32::new(0);
+
+/// `$Dpkg::PROGNAME` — set once by the driving tool (basename of `$0`).
+pub fn set_progname(name: &str) {
+    let _ = PROGNAME.set(name.to_string());
+}
+
+/// Current program name for diagnostics.
+pub fn progname() -> &'static str {
+    PROGNAME.get().map(|s| s.as_str()).unwrap_or("dpkg-shlibs")
+}
+
+/// `report_options(quiet_warnings => ...)`.
+pub fn set_quiet_warnings(quiet: bool) {
+    QUIET_WARNINGS.store(quiet as i32, Ordering::Relaxed);
+}
+
+/// `report_options(debug_level => ...)`.
+pub fn set_debug_level(level: i32) {
+    DEBUG_LEVEL.store(level, Ordering::Relaxed);
+}
+
+fn quiet_warnings() -> bool {
+    QUIET_WARNINGS.load(Ordering::Relaxed) != 0
+}
+
+/// Record `$!` for a failed syscall so `syserr`/`die` report the errno.
+pub(crate) fn set_errno(e: &std::io::Error) {
+    LAST_ERRNO.store(e.raw_os_error().unwrap_or(0), Ordering::Relaxed);
+}
+
+/// Current `$!` errno value (0 when unset).
+pub fn last_errno() -> i32 {
+    LAST_ERRNO.load(Ordering::Relaxed)
+}
+
+fn errno_string() -> String {
+    let n = LAST_ERRNO.load(Ordering::Relaxed);
+    if n == 0 {
+        return String::new();
+    }
+    std::io::Error::from_raw_os_error(n)
+        .to_string()
+        .split(" (os error")
+        .next()
+        .unwrap_or("")
+        .to_string()
+}
+
+fn report(kind: &str, msg: &str) -> String {
+    format!("{}: {}: {}\n", progname(), kind, msg)
+}
+
+/// `warning()` — stderr, suppressed by quiet_warnings.
+pub fn warning(msg: &str) {
+    if !quiet_warnings() {
+        eprint!("{}", report("warning", msg));
+    }
+}
+
+/// `debug($level, ...)` — stderr, gated by debug_level.
+pub fn debug(level: i32, msg: &str) {
+    if level <= DEBUG_LEVEL.load(Ordering::Relaxed) {
+        eprint!("{}", report("debug", msg));
+    }
+}
+
+/// perl `die` semantics: message printed verbatim to stderr; exit status
+/// is `$!` when nonzero, else 255.
+pub fn die(msg: &str) -> ! {
+    eprint!("{msg}");
+    let n = LAST_ERRNO.load(Ordering::Relaxed);
+    std::process::exit(if n != 0 { n } else { 255 });
+}
+
+/// perl `warn()`/`warnings::warnif` — message without trailing newline
+/// gets ` at FILE line N.` appended (module path as loaded).
+pub fn perl_warn(msg: &str, file: &str, line: u32) {
+    if msg.ends_with('\n') {
+        eprint!("{msg}");
+    } else {
+        eprintln!("{msg} at {file} line {line}.");
+    }
+}
+
+/// `error()` — `die report(REPORT_ERROR, ...)`; the report ends with `\n`
+/// so no location suffix is appended.
+pub fn error(msg: &str) -> ! {
+    let m = report("error", msg);
+    die(&m);
+}
+
+/// `syserr($msg, ...)` — `die report(..., "$msg: $!")`.
+pub fn syserr(msg: &str) -> ! {
+    let errno = errno_string();
+    let full = if errno.is_empty() {
+        format!("{msg}: ")
+    } else {
+        format!("{msg}: {errno}")
+    };
+    let m = report("error", &full);
+    die(&m);
+}
+
+/// `error()` with sprintf-style args already formatted by caller.
+pub fn errorf(fmt: &str, args: &[&str]) -> ! {
+    let mut m = String::new();
+    let mut it = args.iter();
+    let mut chars = fmt.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '%' {
+            match chars.next() {
+                Some('%') => m.push('%'),
+                Some('s') => m.push_str(it.next().copied().unwrap_or("")),
+                Some('d') | Some('i') => m.push_str(it.next().copied().unwrap_or("0")),
+                _ => m.push('%'),
+            }
+        } else {
+            m.push(c);
+        }
+    }
+    error(&m)
+}
+
+/// `warning()` with sprintf-style `%s` args.
+pub fn warningf(fmt: &str, args: &[&str]) {
+    let mut m = String::new();
+    let mut it = args.iter();
+    let mut chars = fmt.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '%' {
+            match chars.next() {
+                Some('%') => m.push('%'),
+                Some('s') | Some('d') | Some('i') => m.push_str(it.next().copied().unwrap_or("")),
+                _ => m.push('%'),
+            }
+        } else {
+            m.push(c);
+        }
+    }
+    warning(&m);
+}
+
+/// `Dpkg::Version` comparison: `version_compare($a, $b)` → Ordering.
+/// Invalid versions die like `Dpkg::Version->new`.
+pub fn version_compare(a: &str, b: &str) -> std::cmp::Ordering {
+    let va = sigmaos_dpkg::control::DebianVersion::parse(a)
+        .unwrap_or_else(|_| error(&format!("version number '{a}' has bad syntax")));
+    let vb = sigmaos_dpkg::control::DebianVersion::parse(b)
+        .unwrap_or_else(|_| error(&format!("version number '{b}' has bad syntax")));
+    va.cmp(&vb)
+}
