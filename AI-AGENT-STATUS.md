@@ -11,7 +11,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust crate — 8 source file(s), ~3404 LOC
 - **Language:** rust · **Maturity:** In Progress
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** feat: establish SigmaOS shared-library metadata component (2026-12-10)
+- **Last commit:** fix: pin SigmaOS component dependencies for CI (2026-12-10)
 - **Working tree:** clean
 
 ## Connection status
