@@ -21,9 +21,10 @@ name = "sigmaos-dpkg-shlibs"
 path = "src/main.rs"
 
 [dependencies]
-sigmaos_dpkg = { git = "https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg.git", rev = "cbc3084df5b8e7e211193db13c4a928884ef2925" }
-sigmaos_dpkg_architecture = { package = "sigmaos-dpkg-architecture", git = "https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-architecture.git", rev = "60f9c28390c67930bc50a3dea6aa5a6bca457e38" }
+sigmaos_dpkg = { path = "../SigmaOS-dpkg" }
+sigmaos_dpkg_architecture = { package = "sigmaos-dpkg-architecture", path = "../SigmaOS-dpkg-architecture" }
 regex = "1"
+thiserror = "1"
 
 [dev-dependencies]
 pretty_assertions = "1.4"
