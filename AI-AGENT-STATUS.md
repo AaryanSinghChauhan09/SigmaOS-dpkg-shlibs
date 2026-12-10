@@ -25,14 +25,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 ## AI agent rules for future development
 
-Inspired by: SigmaOS fleet conventions (distro-grade engineering discipline)
-- Debian counterpart: follow Debian packaging and policy
-  conventions where applicable — maintainer-script ordering
-  (preinst/postinst/prerm/postrm), conffile handling,
-  menu/doc registration, and clean upgrade/downgrade paths.
-- dpkg family: mirror `/var/lib/dpkg/{status,info,alternatives,diversions,triggers}`
-  layout, deb822 stanza parsing, conffile md5 semantics, and
-  maintainer-script argument conventions (\$1 = phase).
+SigmaOS engineering baseline: SigmaOS engineering conventions.
+
 Fleet-wide rules (apply to every change in this repo):
 
 - SigmaOS-native code and docs only — no upstream project references;
