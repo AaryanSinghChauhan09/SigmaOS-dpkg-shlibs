@@ -510,6 +510,11 @@ impl Objdump {
         self.objects.get(objid)
     }
 
+    /// Object ids (keys of `%{$self->{objects}}`).
+    pub fn object_ids(&self) -> Vec<String> {
+        self.objects.keys().cloned().collect()
+    }
+
     pub fn has_object(&self, objid: &str) -> bool {
         self.objects.contains_key(objid)
     }
@@ -520,7 +525,7 @@ fn dynsym_re() -> &'static Regex {
     RE.get_or_init(|| {
         Regex::new(
             r"(?x)
-            ^[0-9a-f]+ (.{7})
+            ^[0-9a-f]+\ (.{7})
             \s+(\S+)
             \s+[0-9a-f]+
             (?:\s+(\S+))?

@@ -7,6 +7,7 @@
 
 #![forbid(unsafe_code)]
 
+use std::io::IsTerminal;
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::OnceLock;
 
@@ -28,6 +29,7 @@ static PROGNAME: OnceLock<String> = OnceLock::new();
 static QUIET_WARNINGS: AtomicI32 = AtomicI32::new(0);
 static DEBUG_LEVEL: AtomicI32 = AtomicI32::new(0);
 static LAST_ERRNO: AtomicI32 = AtomicI32::new(0);
+static USE_COLOR: OnceLock<bool> = OnceLock::new();
 
 /// `$Dpkg::PROGNAME` — set once by the driving tool (basename of `$0`).
 pub fn set_progname(name: &str) {
@@ -54,7 +56,7 @@ fn quiet_warnings() -> bool {
 }
 
 /// Record `$!` for a failed syscall so `syserr`/`die` report the errno.
-pub(crate) fn set_errno(e: &std::io::Error) {
+pub fn set_errno(e: &std::io::Error) {
     LAST_ERRNO.store(e.raw_os_error().unwrap_or(0), Ordering::Relaxed);
 }
 
@@ -63,7 +65,8 @@ pub fn last_errno() -> i32 {
     LAST_ERRNO.load(Ordering::Relaxed)
 }
 
-fn errno_string() -> String {
+/// Stringify the recorded `$!` errno ("" when unset).
+pub fn errno_string() -> String {
     let n = LAST_ERRNO.load(Ordering::Relaxed);
     if n == 0 {
         return String::new();
@@ -76,8 +79,54 @@ fn errno_string() -> String {
         .to_string()
 }
 
+/// `setup_color()` — cached `state $use_color`. `DPKG_COLORS=auto`
+/// probes `-t *STDOUT or -t *STDERR`; each failed `-t` sets `$!` to
+/// ENOTTY, which later leaks into `die` exit statuses.
+fn setup_color() -> bool {
+    *USE_COLOR.get_or_init(|| {
+        let mode = std::env::var("DPKG_COLORS").unwrap_or_else(|_| "auto".to_string());
+        if mode == "auto" {
+            if std::io::stdout().is_terminal() {
+                true
+            } else {
+                LAST_ERRNO.store(25, Ordering::Relaxed); // ENOTTY
+                std::io::stderr().is_terminal()
+            }
+        } else {
+            mode == "always"
+        }
+    })
+}
+
+/// `report_pretty($msg, $color)` — ANSI-wrap when color is enabled.
+fn report_pretty(msg: &str, color: &str) -> String {
+    if !setup_color() || color == "clear" {
+        return msg.to_string();
+    }
+    let code = match color {
+        "bold" => "1",
+        "green" => "32",
+        "yellow" => "33",
+        "bold yellow" => "1;33",
+        "bold red" => "1;31",
+        "bold magenta" => "1;35",
+        _ => return msg.to_string(),
+    };
+    format!("\x1b[{code}m{msg}\x1b[0m")
+}
+
 fn report(kind: &str, msg: &str) -> String {
-    format!("{}: {}: {}\n", progname(), kind, msg)
+    let progname = report_pretty(&format!("{}: ", progname()), "bold");
+    let color = match kind {
+        "warning" => "bold yellow",
+        "error" => "bold red",
+        "debug" => "clear",
+        "info" => "green",
+        "notice" => "yellow",
+        _ => "clear",
+    };
+    let typename = report_pretty(kind, color);
+    format!("{progname}{typename}: {msg}\n")
 }
 
 /// `warning()` — stderr, suppressed by quiet_warnings.
@@ -110,6 +159,11 @@ pub fn perl_warn(msg: &str, file: &str, line: u32) {
     } else {
         eprintln!("{msg} at {file} line {line}.");
     }
+}
+
+/// `errormsg()` — non-fatal `report(REPORT_ERROR)` to stderr.
+pub fn errormsg(msg: &str) {
+    eprint!("{}", report("error", msg));
 }
 
 /// `error()` — `die report(REPORT_ERROR, ...)`; the report ends with `\n`
