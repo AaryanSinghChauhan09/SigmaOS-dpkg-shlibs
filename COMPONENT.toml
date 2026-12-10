@@ -15,6 +15,6 @@ provides = ["sigmaos-dpkg-shlibs", "elf-format-inspection", "symbol-file-process
 depends_on = ["SigmaOS-dpkg-architecture", "SigmaOS-dpkg"]
 
 [maturity]
-status = "In Progress"
-test_evidence = "Offline check, Clippy, format, ELF-header, and symbol-file integration checks pass"
-next_milestone = "Expand object-analysis and symbol-version comparison coverage"
+status = "stable"
+test_evidence = "cargo test: 26 tests green; clippy -D warnings clean; fmt clean; powers sigmaos-dpkg-gensymbols at 22/22 differential parity vs dpkg-gensymbols 1.22.6"
+next_milestone = "expand object-analysis coverage for dpkg-shlibdeps (NEEDED resolution, shlibs file matching)"
