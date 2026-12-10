@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-dpkg-shlibs
 - **Description:** Inspects ELF objects, resolves shared-library paths, and parses symbol metadata
-- **Implementation:** Rust crate — 8 source file(s), ~3404 LOC
-- **Language:** rust · **Maturity:** In Progress
+- **Implementation:** Rust crate — 8 source file(s), ~3463 LOC
+- **Language:** rust · **Maturity:** stable
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** test: expand test suite from 3 to 26 AAA tests (2026-12-10)
+- **Last commit:** chore: mark stable after gensymbols differential parity (2026-12-10)
 - **Working tree:** clean
 
 ## Connection status
