@@ -10,8 +10,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Description:** Inspects ELF objects, resolves shared-library paths, and parses symbol metadata
 - **Implementation:** Rust crate — 8 source file(s), ~3463 LOC
 - **Language:** rust · **Maturity:** stable
-- **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** chore: mark stable after gensymbols differential parity (2026-12-10)
+- **Tests:** `tests/` present · **CI workflows:** 2
+- **Last commit:** docs: add current working and connection status (2026-12-14)
 - **Working tree:** clean
 
 ## Connection status
