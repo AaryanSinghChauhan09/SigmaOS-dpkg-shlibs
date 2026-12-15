@@ -25,6 +25,9 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Install liblzma dev files
+        run: sudo apt-get update && sudo apt-get install -y liblzma-dev
+
       - run: cargo fmt --check
       - run: cargo check --all-targets
       - run: cargo test --all-targets
