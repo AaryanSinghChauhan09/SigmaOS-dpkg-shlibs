@@ -293,6 +293,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 [[package]]
 name = "sigmaos-dpkg-architecture"
 version = "0.1.0"
+source = "git+https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-architecture.git?rev=2ac9fba42eeae449666744ea3a4fd1ac34e2d072#2ac9fba42eeae449666744ea3a4fd1ac34e2d072"
 
 [[package]]
 name = "sigmaos-dpkg-shlibs"
@@ -308,6 +309,7 @@ dependencies = [
 [[package]]
 name = "sigmaos_dpkg"
 version = "0.2.0"
+source = "git+https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg.git?rev=2a8837f96629b76f0678b3a10347ddfca776ec1f#2a8837f96629b76f0678b3a10347ddfca776ec1f"
 dependencies = [
  "flate2",
  "md-5",
