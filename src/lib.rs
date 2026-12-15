@@ -136,10 +136,11 @@ pub fn warning(msg: &str) {
     }
 }
 
-/// `debug($level, ...)` — stderr, gated by debug_level.
+/// `debug($level, ...)` — stdout (perl `local *FH = \*STDOUT`), gated by
+/// debug_level.
 pub fn debug(level: i32, msg: &str) {
     if level <= DEBUG_LEVEL.load(Ordering::Relaxed) {
-        eprint!("{}", report("debug", msg));
+        print!("{}", report("debug", msg));
     }
 }
 

@@ -117,7 +117,7 @@ pub struct DynSymbol {
 }
 
 /// `Dpkg::Shlibs::Objdump::Object` — parsed view of one object file.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Object {
     pub file: String,
     pub id: String,

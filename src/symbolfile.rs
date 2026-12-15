@@ -735,6 +735,30 @@ impl SymbolFile {
         None
     }
 
+    /// `lookup_symbol` in list context — returns `(symbol, soname)` for
+    /// the first matching soname, skipping deprecated symbols.
+    pub fn lookup_symbol_with_soname(
+        &self,
+        name: &str,
+        sonames: &[String],
+    ) -> Option<(SymRef, String)> {
+        for so in sonames {
+            if let Some(obj) = self.get_object(so) {
+                let sym = obj.borrow().syms.get(name).cloned();
+                if let Some(s) = sym {
+                    let not_deprecated = symbol::get_deprecated(&s)
+                        .as_deref()
+                        .map(|d| d.is_empty())
+                        .unwrap_or(true);
+                    if not_deprecated {
+                        return Some((s, so.clone()));
+                    }
+                }
+            }
+        }
+        None
+    }
+
     /// `lookup_pattern($refpat, $sonames, $inc_deprecated)`.
     pub fn lookup_pattern(
         &self,
