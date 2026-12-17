@@ -7,3 +7,7 @@
 - Keep `COMPONENT.toml`, `README.md`, `tools-sigmaos.sh`, and this file current.
 - Keep `main` as the sole long-lived branch. Use feature branches only when a change needs tests.
 - Do not commit credentials, generated build output, or machine-specific paths.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-dpkg-shlibs-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
