@@ -1,6 +1,6 @@
 ---
 name: sigmaos-dpkg-shlibs-maintenance
-description: Maintain SigmaOS-dpkg-shlibs (shared_library_metadata): Inspects ELF objects, resolves shared-library paths, and parses symbol metadata
+description: "Maintain SigmaOS-dpkg-shlibs (shared_library_metadata): Inspects ELF objects, resolves shared-library paths, and parses symbol metadata"
 ---
 
 # SigmaOS-dpkg-shlibs Maintenance & Parity Skill
