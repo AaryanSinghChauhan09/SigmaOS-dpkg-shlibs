@@ -19,7 +19,7 @@ Use this skill whenever modifying `SigmaOS-dpkg-shlibs` code, tests, manifests, 
 | **Category** | Package Management |
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
-| **Tier** | Not recorded |
+| **Tier** | Not declared in COMPONENT.toml |
 | **Provides** | "sigmaos-dpkg-shlibs", "elf-format-inspection", "symbol-file-processing" |
 | **Depends on** | "SigmaOS-dpkg-architecture", "SigmaOS-dpkg" |
 
