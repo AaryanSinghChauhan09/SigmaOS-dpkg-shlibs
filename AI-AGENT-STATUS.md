@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-dpkg-shlibs
 - **Description:** Inspects ELF objects, resolves shared-library paths, and parses symbol metadata
-- **Implementation:** Rust crate — 8 source file(s), ~3488 LOC
+- **Implementation:** Rust — 9 source file(s), ~3890 LOC + 3 shell script(s), ~140 LOC
 - **Language:** rust · **Maturity:** stable
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs(contributing): replace stub with fleet-standard guide (2026-12-21)
+- **Last commit:** docs(skill): fill maintenance status fields with verified parity state (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
