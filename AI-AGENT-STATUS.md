@@ -11,8 +11,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust — 9 source file(s), ~3890 LOC + 3 shell script(s), ~140 LOC
 - **Language:** rust · **Maturity:** stable
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs(skill): fill maintenance status fields with verified parity state (2026-12-21)
-- **Working tree:** clean
+- **Last commit:** docs(status): add generated What's-next block (maturity + milestone) (2026-12-21)
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
@@ -22,6 +22,15 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** sigmaos-dpkg-shlibs, elf-format-inspection, symbol-file-processing
 - **Depends on:** SigmaOS-dpkg-architecture, SigmaOS-dpkg
+
+## What's next
+
+- **Declared maturity:** `stable`
+- **Next milestone:** expand object-analysis coverage for dpkg-shlibdeps (NEEDED resolution, shlibs file matching)
+- **Test evidence:** cargo test: 26 tests green; clippy -D warnings clean; fmt clean; powers sigmaos-dpkg-gensymbols at 22/22 differential parity vs dpkg-gensymbols 1.22.6; tests/build-deb.sh PASS
+- Declared next milestone: expand object-analysis coverage for dpkg-shlibdeps (NEEDED resolution, shlibs file matching)
+- Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
 ## AI agent rules for future development
 
