@@ -28,6 +28,7 @@ pub use symbolfile::SymbolFile;
 static PROGNAME: OnceLock<String> = OnceLock::new();
 static QUIET_WARNINGS: AtomicI32 = AtomicI32::new(0);
 static DEBUG_LEVEL: AtomicI32 = AtomicI32::new(0);
+static INFO_STDERR: AtomicI32 = AtomicI32::new(0);
 static LAST_ERRNO: AtomicI32 = AtomicI32::new(0);
 static USE_COLOR: OnceLock<bool> = OnceLock::new();
 
@@ -46,13 +47,20 @@ pub fn set_quiet_warnings(quiet: bool) {
     QUIET_WARNINGS.store(quiet as i32, Ordering::Relaxed);
 }
 
+/// Current `quiet_warnings` flag.
+pub fn quiet_warnings() -> bool {
+    QUIET_WARNINGS.load(Ordering::Relaxed) != 0
+}
+
+/// `report_options(info_fh => ...)` — route `info()` to stderr when
+/// the tool's primary document already goes to stdout.
+pub fn set_info_stderr(stderr: bool) {
+    INFO_STDERR.store(stderr as i32, Ordering::Relaxed);
+}
+
 /// `report_options(debug_level => ...)`.
 pub fn set_debug_level(level: i32) {
     DEBUG_LEVEL.store(level, Ordering::Relaxed);
-}
-
-fn quiet_warnings() -> bool {
-    QUIET_WARNINGS.load(Ordering::Relaxed) != 0
 }
 
 /// Record `$!` for a failed syscall so `syserr`/`die` report the errno.
@@ -133,6 +141,20 @@ fn report(kind: &str, msg: &str) -> String {
 pub fn warning(msg: &str) {
     if !quiet_warnings() {
         eprint!("{}", report("warning", msg));
+    }
+}
+
+/// `info()` — `print {$info_fh} report(REPORT_INFO)`, suppressed by
+/// quiet_warnings. `$info_fh` defaults to STDOUT.
+pub fn info(msg: &str) {
+    if quiet_warnings() {
+        return;
+    }
+    let m = report("info", msg);
+    if INFO_STDERR.load(Ordering::Relaxed) != 0 {
+        eprint!("{m}");
+    } else {
+        print!("{m}");
     }
 }
 
