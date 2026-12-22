@@ -20,7 +20,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
-- **Provides:** `sigmaos-dpkg-shlibs`, `elf-format-inspection`, `symbol-file-processing`
+- **Provides:** sigmaos-dpkg-shlibs, elf-format-inspection, symbol-file-processing
 - **Depends on:** SigmaOS-dpkg-architecture, SigmaOS-dpkg
 
 ## What's next
