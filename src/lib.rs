@@ -184,6 +184,13 @@ pub fn perl_warn(msg: &str, file: &str, line: u32) {
     }
 }
 
+/// `printcmd(@cmd)` — `report_pretty(" @cmd\n", 'bold magenta')` to
+/// stderr; shares the `setup_color` probe (and its `$!` side effect).
+pub fn printcmd(args: &[String]) {
+    let line = format!(" {}\n", args.join(" "));
+    eprint!("{}", report_pretty(&line, "bold magenta"));
+}
+
 /// `errormsg()` — non-fatal `report(REPORT_ERROR)` to stderr.
 pub fn errormsg(msg: &str) {
     eprint!("{}", report("error", msg));
