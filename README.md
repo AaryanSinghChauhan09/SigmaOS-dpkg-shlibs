@@ -49,5 +49,5 @@ it cannot collide with the corresponding Debian package.
 ## See Also
 
 - [SigmaOS component registry](https://github.com/AaryanSinghChauhan09/SigmaOS-meta/blob/main/COMPONENTS.toml)
-- [SigmaOS-dpkg-architecture](https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-architecture)
-- [SigmaOS-dpkg](https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg)
+- [SigmaOS-dpkg-architecture](https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-architecture) — Resolves build, host, and target architecture names, GNU tuples, and multiarch paths
+- [SigmaOS-dpkg](https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg) — `dpkg`-compatible Debian package manager core for SigmaOS — `.deb` ar
