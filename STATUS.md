@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  sigmaos-dpkg-shlibs  elf-format-inspection  symbol-file-processing
+- Provides:  `sigmaos-dpkg-shlibs`, `elf-format-inspection`, `symbol-file-processing`
 - Depends on:  SigmaOS-dpkg-architecture  SigmaOS-dpkg
 - Interconnect hook: `tools-sigmaos.sh`
 
