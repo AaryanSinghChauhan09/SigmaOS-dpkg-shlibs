@@ -6,7 +6,7 @@ Inspects ELF objects, resolves shared-library paths, and parses symbol metadata
 
 SigmaOS-dpkg-shlibs is a SigmaOS component. **Language:** rust · **Kind:** shared_library_metadata · **Category:** system
 
-**Provides:** `sigmaos-dpkg-shlibs` `elf-format-inspection` `symbol-file-processing`
+**Provides:** `sigmaos-dpkg-shlibs`, `elf-format-inspection`, `symbol-file-processing`
 
 **Depends on:** `SigmaOS-dpkg-architecture` `SigmaOS-dpkg`
 
