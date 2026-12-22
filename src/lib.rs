@@ -123,7 +123,7 @@ fn report_pretty(msg: &str, color: &str) -> String {
     format!("\x1b[{code}m{msg}\x1b[0m")
 }
 
-fn report(kind: &str, msg: &str) -> String {
+pub fn report(kind: &str, msg: &str) -> String {
     let progname = report_pretty(&format!("{}: ", progname()), "bold");
     let color = match kind {
         "warning" => "bold yellow",
