@@ -31,6 +31,8 @@ static DEBUG_LEVEL: AtomicI32 = AtomicI32::new(0);
 static INFO_STDERR: AtomicI32 = AtomicI32::new(0);
 static LAST_ERRNO: AtomicI32 = AtomicI32::new(0);
 static USE_COLOR: OnceLock<bool> = OnceLock::new();
+static REQUIRED: std::sync::LazyLock<std::sync::Mutex<std::collections::HashSet<String>>> =
+    std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashSet::new()));
 
 /// `$Dpkg::PROGNAME` — set once by the driving tool (basename of `$0`).
 pub fn set_progname(name: &str) {
@@ -93,6 +95,17 @@ pub fn errno_string() -> String {
 /// `die` status.
 pub fn color_probed() -> bool {
     USE_COLOR.get().is_some()
+}
+
+/// perl `require`/`eval "require ..."` success: the first (cold)
+/// require of a module performs file I/O whose trailing operations
+/// leave `$!` cleared; warm requires (`%INC` hit) return early and
+/// preserve `$!`. Models the `%INC` cache process-wide.
+pub fn perl_require(module: &str) {
+    let mut req = REQUIRED.lock().unwrap();
+    if req.insert(module.to_string()) {
+        LAST_ERRNO.store(0, Ordering::Relaxed);
+    }
 }
 
 /// `setup_color()` — cached `state $use_color`. `DPKG_COLORS=auto`
