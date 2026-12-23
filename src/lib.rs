@@ -87,6 +87,14 @@ pub fn errno_string() -> String {
         .to_string()
 }
 
+/// Whether the `setup_color` probe has already run (cached). perl
+/// `fork()` children inherit this state — a forked child that reports
+/// for the first time runs the probe itself and leaks ENOTTY into its
+/// `die` status.
+pub fn color_probed() -> bool {
+    USE_COLOR.get().is_some()
+}
+
 /// `setup_color()` — cached `state $use_color`. `DPKG_COLORS=auto`
 /// probes `-t *STDOUT or -t *STDERR`; each failed `-t` sets `$!` to
 /// ENOTTY, which later leaks into `die` exit statuses.

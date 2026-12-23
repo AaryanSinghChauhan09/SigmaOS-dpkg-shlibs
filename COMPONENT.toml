@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-dpkg-shlibs"
 version = "0.1.0"
-category = "system"
+category = "Core Utilities"
 kind = "shared_library_metadata"
 language = "rust"
 description = "Inspects ELF objects, resolves shared-library paths, and parses symbol metadata"
