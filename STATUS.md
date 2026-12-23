@@ -55,7 +55,7 @@ GPL-3.0-or-later, SigmaOS identity, no upstream references, fail-fast, secure de
 
 ## What's next
 
-- **Declared maturity:** `stable`
+- **Declared maturity:** `Stable`
 - **Next milestone:** expand object-analysis coverage for dpkg-shlibdeps (NEEDED resolution, shlibs file matching)
 - **Test evidence:** cargo test: 26 tests green; clippy -D warnings clean; fmt clean; powers sigmaos-dpkg-gensymbols at 22/22 differential parity vs dpkg-gensymbols 1.22.6; tests/build-deb.sh PASS
 - Declared next milestone: expand object-analysis coverage for dpkg-shlibdeps (NEEDED resolution, shlibs file matching)
