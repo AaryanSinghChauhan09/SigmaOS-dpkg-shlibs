@@ -31,8 +31,7 @@ static DEBUG_LEVEL: AtomicI32 = AtomicI32::new(0);
 static INFO_STDERR: AtomicI32 = AtomicI32::new(0);
 static LAST_ERRNO: AtomicI32 = AtomicI32::new(0);
 static USE_COLOR: OnceLock<bool> = OnceLock::new();
-static REQUIRED: std::sync::LazyLock<std::sync::Mutex<std::collections::HashSet<String>>> =
-    std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashSet::new()));
+static REQUIRED: OnceLock<std::sync::Mutex<std::collections::HashSet<String>>> = OnceLock::new();
 
 /// `$Dpkg::PROGNAME` — set once by the driving tool (basename of `$0`).
 pub fn set_progname(name: &str) {
@@ -102,7 +101,10 @@ pub fn color_probed() -> bool {
 /// leave `$!` cleared; warm requires (`%INC` hit) return early and
 /// preserve `$!`. Models the `%INC` cache process-wide.
 pub fn perl_require(module: &str) {
-    let mut req = REQUIRED.lock().unwrap();
+    let mut req = REQUIRED
+        .get_or_init(|| std::sync::Mutex::new(std::collections::HashSet::new()))
+        .lock()
+        .unwrap();
     if req.insert(module.to_string()) {
         LAST_ERRNO.store(0, Ordering::Relaxed);
     }
