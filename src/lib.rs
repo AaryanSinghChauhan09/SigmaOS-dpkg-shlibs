@@ -12,9 +12,11 @@ use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::OnceLock;
 
 pub mod cppfilt;
+pub mod deps;
 pub mod elf;
 pub mod objdump;
 pub mod paths;
+pub mod substvars;
 pub mod symbol;
 pub mod symbolfile;
 
@@ -154,6 +156,7 @@ pub fn report(kind: &str, msg: &str) -> String {
         "debug" => "clear",
         "info" => "green",
         "notice" => "yellow",
+        "hint" => "bold blue",
         _ => "clear",
     };
     let typename = report_pretty(kind, color);
@@ -219,6 +222,14 @@ pub fn errormsg(msg: &str) {
     eprint!("{}", report("error", msg));
 }
 
+/// `hint()` — `print report(REPORT_HINT)` to stdout, suppressed by
+/// quiet_warnings.
+pub fn hint(msg: &str) {
+    if !quiet_warnings() {
+        print!("{}", report("hint", msg));
+    }
+}
+
 /// `error()` — `die report(REPORT_ERROR, ...)`; the report ends with `\n`
 /// so no location suffix is appended.
 pub fn error(msg: &str) -> ! {
@@ -277,12 +288,53 @@ pub fn warningf(fmt: &str, args: &[&str]) {
     warning(&m);
 }
 
+/// `version_check($version)` truthiness — the exact validity rules of
+/// `Dpkg::Version::version_check` (used by `->is_valid()` and by
+/// `version_compare`'s `check => 1`).
+pub fn version_is_valid(v: &str) -> bool {
+    if v.is_empty() {
+        return false;
+    }
+    // Whole-string charset: [-+:.0-9a-zA-Z~]
+    if !v
+        .chars()
+        .all(|c| matches!(c, '-' | '+' | ':' | '.' | '0'..='9' | 'a'..='z' | 'A'..='Z' | '~'))
+    {
+        return false;
+    }
+    let Ok(dv) = sigmaos_dpkg::control::DebianVersion::parse(v) else {
+        return false;
+    };
+    // upstream version cannot be empty and must start with a digit.
+    if !dv
+        .upstream
+        .chars()
+        .next()
+        .is_some_and(|c| c.is_ascii_digit())
+    {
+        return false;
+    }
+    // An explicitly empty revision ("1.0-") is invalid; perl's revision()
+    // is the string "" there while an absent revision is 0.
+    if dv.revision.as_deref() == Some("") {
+        return false;
+    }
+    true
+}
+
 /// `Dpkg::Version` comparison: `version_compare($a, $b)` → Ordering.
-/// Invalid versions die like `Dpkg::Version->new`.
+/// Invalid versions die like `Dpkg::Version->new($v, check => 1)` +
+/// `error('%s is not a valid version')`.
 pub fn version_compare(a: &str, b: &str) -> std::cmp::Ordering {
+    if !version_is_valid(a) {
+        error(&format!("{a} is not a valid version"));
+    }
+    if !version_is_valid(b) {
+        error(&format!("{b} is not a valid version"));
+    }
     let va = sigmaos_dpkg::control::DebianVersion::parse(a)
-        .unwrap_or_else(|_| error(&format!("version number '{a}' has bad syntax")));
+        .unwrap_or_else(|_| error(&format!("{a} is not a valid version")));
     let vb = sigmaos_dpkg::control::DebianVersion::parse(b)
-        .unwrap_or_else(|_| error(&format!("version number '{b}' has bad syntax")));
+        .unwrap_or_else(|_| error(&format!("{b} is not a valid version")));
     va.cmp(&vb)
 }
