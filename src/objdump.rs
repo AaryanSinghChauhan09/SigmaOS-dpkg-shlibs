@@ -236,7 +236,7 @@ impl Object {
                     if let Some(c) = dynreloc_re().captures(line) {
                         self.dynrelocs.insert(c[2].to_string(), c[1].to_string());
                     } else {
-                        warning(&format!("couldn't parse dynamic relocation record: {line}"));
+                        warning(&format!("cannot parse dynamic relocation record: {line}"));
                     }
                 }
                 Section::Dyninfo => {
@@ -341,7 +341,7 @@ impl Object {
         } else if reg_g_re().is_match(line) {
             // s390-specific REG_Gn lines — ignore.
         } else {
-            warning(&format!("couldn't parse dynamic symbol definition: {line}"));
+            warning(&format!("cannot parse dynamic symbol definition: {line}"));
         }
     }
 
