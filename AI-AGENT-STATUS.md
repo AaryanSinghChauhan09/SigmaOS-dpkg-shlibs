@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-dpkg-shlibs
 - **Description:** Inspects ELF objects, resolves shared-library paths, and parses symbol metadata
-- **Implementation:** Rust — 9 source file(s), ~3942 LOC + 3 shell script(s), ~140 LOC
+- **Implementation:** Rust — 11 source file(s), ~4915 LOC + 3 shell script(s), ~183 LOC
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** skills: add 10-distro parity benchmarks (2026-12-24)
+- **Last commit:** docs(wiki): add _Sidebar.md navigation generated from wiki pages (2027-01-01)
 - **Working tree:** clean
 
 ## Connection status
