@@ -1,6 +1,6 @@
 ## SigmaOS-dpkg-shlibs
 
-- [Home](Home.md) — SigmaOS-dpkg-shlibs Wiki
+- [Home](Home.md)
 - [dpkg-shlibs_Wiki](dpkg-shlibs_Wiki.md) — SigmaOS-dpkg-shlibs Component Wiki
 
 ## Fleet
