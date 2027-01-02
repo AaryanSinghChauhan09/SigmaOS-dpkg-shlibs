@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use std::process::ExitCode;
 
 use sigmaos_dpkg_shlibs::{cppfilt, elf, paths};
