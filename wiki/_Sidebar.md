@@ -1,6 +1,7 @@
 ## SigmaOS-dpkg-shlibs
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-dpkg-shlibs — Development Plan
 - [dpkg-shlibs_Wiki](dpkg-shlibs_Wiki.md) — SigmaOS-dpkg-shlibs Component Wiki
 
 ## Fleet
